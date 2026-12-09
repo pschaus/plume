@@ -16,14 +16,15 @@ struct PlumeApp: App {
                 mailService: mailService
             )
             .onAppear {
-                let openMain: () -> Void = {
+                let openMainForMail: () -> Void = {
+                    SpellCheckerViewModel.shared.workspaceMode = .appleMail
                     NSApp.activate(ignoringOtherApps: true)
                     for window in NSApp.windows where !(window is NSPanel) {
                         window.makeKeyAndOrderFront(nil)
                     }
                 }
-                FloatingPillController.shared.onOpenMainEditor = openMain
-                MailInlineOverlayController.shared.onOpenMainEditor = openMain
+                FloatingPillController.shared.onOpenMainEditor = openMainForMail
+                MailInlineOverlayController.shared.onOpenMainEditor = openMainForMail
             }
         }
         .commands {
@@ -51,6 +52,32 @@ struct PlumeApp: App {
                 }
                 .keyboardShortcut("o")
 
+                Button(settings.l10n.menuCheckClipboard) {
+                    NSApp.activate(ignoringOtherApps: true)
+                    for window in NSApp.windows where !(window is NSPanel) {
+                        window.makeKeyAndOrderFront(nil)
+                    }
+                    Task {
+                        await viewModel.pasteFromClipboardAndCheck()
+                    }
+                }
+
+                Button(settings.l10n.menuNewFreeText) {
+                    viewModel.openNewFreeText()
+                    NSApp.activate(ignoringOtherApps: true)
+                    for window in NSApp.windows where !(window is NSPanel) {
+                        window.makeKeyAndOrderFront(nil)
+                    }
+                }
+
+                if viewModel.workspaceMode == .freeText && !viewModel.freeTextBuffer.result.issues.isEmpty {
+                    Button(settings.l10n.menuAcceptAllAndCopy(viewModel.freeTextBuffer.result.issues.count)) {
+                        viewModel.acceptAllAndCopy()
+                    }
+                }
+
+                Divider()
+
                 Button(settings.l10n.menuPullAndCheck) {
                     Task {
                         await viewModel.pullFromMailAndCheck()
@@ -58,9 +85,9 @@ struct PlumeApp: App {
                 }
                 .keyboardShortcut("r")
 
-                if !viewModel.result.issues.isEmpty {
-                    Button(settings.l10n.menuAcceptAllAndApply(viewModel.result.issues.count)) {
-                        viewModel.acceptAll(syncToMail: true)
+                if !viewModel.mailBuffer.result.issues.isEmpty {
+                    Button(settings.l10n.menuAcceptAllAndApply(viewModel.mailBuffer.result.issues.count)) {
+                        viewModel.acceptAll(in: .appleMail, syncToMail: true)
                     }
                 }
 
@@ -110,17 +137,20 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             _ = AXIsProcessTrustedWithOptions(options)
         }
 
-        // Start monitoring Apple Mail window position & text
+        // Start monitoring Apple Mail window position & text (isolated to Mail buffer so Free Text is never overwritten)
         MailIntegrationService.shared.startMonitoring { newMailText in
-            if SettingsManager.shared.autoCheckInMail && !SpellCheckerViewModel.shared.isChecking {
-                SpellCheckerViewModel.shared.text = newMailText
-                SpellCheckerViewModel.shared.scheduleDebouncedCheck(delayNanoseconds: 2_200_000_000)
-            }
+            SpellCheckerViewModel.shared.handleIncomingMailText(newMailText)
         }
 
         // Trigger Floating Pill & In-Mail Inline Underline Overlay initialization
         _ = FloatingPillController.shared
         _ = MailInlineOverlayController.shared
+
+        if CommandLine.arguments.contains("--workspace=free") {
+            SpellCheckerViewModel.shared.workspaceMode = .freeText
+        } else if CommandLine.arguments.contains("--workspace=mail") {
+            SpellCheckerViewModel.shared.workspaceMode = .appleMail
+        }
 
         if CommandLine.arguments.contains("--mode=light") {
             SpellCheckerViewModel.shared.displayMode = .lightIndicator
@@ -146,14 +176,13 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             return
         }
 
-        SpellCheckerViewModel.shared.text = selectedText
         NSApp.activate(ignoringOtherApps: true)
         for window in NSApp.windows where !(window is NSPanel) {
             window.makeKeyAndOrderFront(nil)
         }
 
         Task {
-            await SpellCheckerViewModel.shared.runSpellCheck()
+            await SpellCheckerViewModel.shared.loadExternalFreeTextAndCheck(selectedText)
         }
     }
 }

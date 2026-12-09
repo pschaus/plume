@@ -132,7 +132,9 @@ final class MailInlineOverlayController: ObservableObject {
     }
 
     private func bindState() {
-        SpellCheckerViewModel.shared.$result
+        SpellCheckerViewModel.shared.$mailBuffer
+            .map(\.result)
+            .removeDuplicates()
             .combineLatest(
                 MailIntegrationService.shared.$isMailFrontmost,
                 MailIntegrationService.shared.$mailWindowFrame,
@@ -156,7 +158,7 @@ final class MailInlineOverlayController: ObservableObject {
     }
 
     func togglePopoverFromPill() {
-        let issues = SpellCheckerViewModel.shared.result.issues
+        let issues = SpellCheckerViewModel.shared.mailBuffer.result.issues
         guard !issues.isEmpty else { return }
 
         if isPopoverVisible && isPinnedByPill {
@@ -191,7 +193,7 @@ final class MailInlineOverlayController: ObservableObject {
     }
 
     func selectOffsetIssue(delta: Int) {
-        let issues = SpellCheckerViewModel.shared.result.issues
+        let issues = SpellCheckerViewModel.shared.mailBuffer.result.issues
         guard !issues.isEmpty else { return }
         let currentIdx = issues.firstIndex(where: { $0.id == activeIssueID }) ?? 0
         let nextIdx = (currentIdx + delta + issues.count) % issues.count
@@ -210,7 +212,7 @@ final class MailInlineOverlayController: ObservableObject {
 
     func refreshOverlay() {
         guard let uPanel = underlinePanel else { return }
-        let issues = SpellCheckerViewModel.shared.result.issues
+        let issues = SpellCheckerViewModel.shared.mailBuffer.result.issues
 
         guard isInlineHighlightEnabled,
               SettingsManager.shared.showFloatingPill,
@@ -271,7 +273,7 @@ final class MailInlineOverlayController: ObservableObject {
               SettingsManager.shared.showFloatingPill,
               MailIntegrationService.shared.isMailFrontmost,
               MailIntegrationService.shared.mailWindowFrame != nil,
-              !SpellCheckerViewModel.shared.result.issues.isEmpty else {
+              !SpellCheckerViewModel.shared.mailBuffer.result.issues.isEmpty else {
             if isUnderlineOrderedFront || isPopoverOrderedFront || snapshot != nil {
                 refreshOverlay()
             }
@@ -330,7 +332,7 @@ final class MailInlineOverlayController: ObservableObject {
 
     func updatePopoverPosition() {
         guard let pPanel = popoverPanel else { return }
-        let issues = SpellCheckerViewModel.shared.result.issues
+        let issues = SpellCheckerViewModel.shared.mailBuffer.result.issues
         guard isInlineHighlightEnabled,
               isPopoverVisible,
               MailIntegrationService.shared.isMailFrontmost,
@@ -459,7 +461,7 @@ struct MailInlinePopoverView: View {
     private var isFr: Bool { settings.appLanguage == .french }
 
     private var currentIssue: SpellIssue? {
-        let issues = viewModel.result.issues
+        let issues = viewModel.mailBuffer.result.issues
         guard !issues.isEmpty else { return nil }
         if let id = controller.activeIssueID,
            let match = issues.first(where: { $0.id == id }) {
@@ -470,7 +472,7 @@ struct MailInlinePopoverView: View {
 
     private var currentIndex: Int {
         guard let issue = currentIssue,
-              let idx = viewModel.result.issues.firstIndex(where: { $0.id == issue.id }) else {
+              let idx = viewModel.mailBuffer.result.issues.firstIndex(where: { $0.id == issue.id }) else {
             return 0
         }
         return idx
@@ -494,7 +496,7 @@ struct MailInlinePopoverView: View {
                     .background(issue.type.color.opacity(0.12))
                     .clipShape(Capsule())
 
-                    if viewModel.result.issues.count > 1 {
+                    if viewModel.mailBuffer.result.issues.count > 1 {
                         HStack(spacing: 3) {
                             Button {
                                 isEditingCustom = false
@@ -505,7 +507,7 @@ struct MailInlinePopoverView: View {
                             }
                             .buttonStyle(.plain)
 
-                            Text("\(currentIndex + 1)/\(viewModel.result.issues.count)")
+                            Text("\(currentIndex + 1)/\(viewModel.mailBuffer.result.issues.count)")
                                 .font(.system(size: 10, weight: .semibold, design: .monospaced))
                                 .foregroundColor(.secondary)
 
@@ -557,7 +559,7 @@ struct MailInlinePopoverView: View {
                         Button(isFr ? "OK" : "Save") {
                             let trimmed = customSuggestion.trimmingCharacters(in: .whitespacesAndNewlines)
                             if !trimmed.isEmpty {
-                                viewModel.updateIssueSuggestion(issue, newSuggestion: trimmed)
+                                viewModel.updateIssueSuggestion(issue, newSuggestion: trimmed, in: .appleMail)
                             }
                             isEditingCustom = false
                             controller.setPopoverKeyFocusAllowed(false)
@@ -633,9 +635,9 @@ struct MailInlinePopoverView: View {
                     .tint(Color(red: 0.14, green: 0.62, blue: 0.42))
                     .controlSize(.small)
 
-                    if viewModel.result.issues.count > 1 {
+                    if viewModel.mailBuffer.result.issues.count > 1 {
                         Button {
-                            viewModel.acceptAll(syncToMail: true)
+                            viewModel.acceptAll(in: .appleMail, syncToMail: true)
                             controller.hidePopover()
                         } label: {
                             Text(l10n.pillFixAllButton)
@@ -648,8 +650,8 @@ struct MailInlinePopoverView: View {
                     Spacer()
 
                     Button {
-                        viewModel.dismissIssue(issue)
-                        if viewModel.result.issues.isEmpty {
+                        viewModel.dismissIssue(issue, in: .appleMail)
+                        if viewModel.mailBuffer.result.issues.isEmpty {
                             controller.hidePopover()
                         } else {
                             controller.refreshOverlay()
@@ -676,8 +678,8 @@ struct MailInlinePopoverView: View {
     }
 
     private func applySingleIssueInMail(_ issue: SpellIssue) {
-        viewModel.acceptIssue(issue, syncToMail: true)
-        if viewModel.result.issues.isEmpty {
+        viewModel.acceptIssue(issue, in: .appleMail, syncToMail: true)
+        if viewModel.mailBuffer.result.issues.isEmpty {
             controller.hidePopover()
         } else {
             Task { @MainActor in

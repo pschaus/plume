@@ -306,16 +306,16 @@
     </div>
 
     <div data-lang="fr">
-      <h1>Écrivez des e-mails sans fautes dans Apple Mail.</h1>
+      <h1>Écrivez sans fautes dans Apple Mail et partout sur macOS.</h1>
       <p class="subtitle">
-        <strong>Plume</strong> est un assistant natif de correction orthographique, grammaticale et stylistique intégré à Apple Mail sur macOS. Utilisez vos propres clés API (<strong>Google Gemini, Claude, OpenAI, OpenRouter</strong>) ou un modèle 100 % local et gratuit via <strong>Ollama</strong>.
+        <strong>Plume</strong> est un assistant natif de correction orthographique, grammaticale et stylistique sur macOS, avec intégration directe dans <strong>Apple Mail</strong> et un <strong>mode Texte libre</strong> dédié au copier-coller pour toutes vos autres applications. Utilisez vos propres clés API (<strong>Google Gemini, Claude, OpenAI, OpenRouter</strong>) ou un modèle 100 % local et gratuit via <strong>Ollama</strong>.
       </p>
     </div>
 
     <div data-lang="en">
-      <h1>Write flawless emails directly inside Apple Mail.</h1>
+      <h1>Write flawlessly in Apple Mail and across macOS.</h1>
       <p class="subtitle">
-        <strong>Plume</strong> is a native AI spell, grammar, and style checker integrated with Apple Mail on macOS. Bring Your Own API Key (<strong>Google Gemini, Claude, OpenAI, OpenRouter</strong>) or run 100% locally and privately with <strong>Ollama</strong>.
+        <strong>Plume</strong> is a native AI spell, grammar, and style checker for macOS, combining direct <strong>Apple Mail</strong> integration with a dedicated standalone <strong>Free Text mode</strong> for fast copy-paste proofreading in any app. Bring Your Own API Key (<strong>Google Gemini, Claude, OpenAI, OpenRouter</strong>) or run 100% locally and privately with <strong>Ollama</strong>.
       </p>
     </div>
 
@@ -407,6 +407,10 @@
           <h3>✨ Soulignements & corrections directement dans Mail</h3>
           <p>Plume affiche des soulignements colorés directement sous vos mots dans la fenêtre de rédaction d'Apple Mail : survolez un mot souligné pour ouvrir la bulle de correction rapide et l'appliquer en un clic sans quitter votre e-mail.</p>
         </div>
+        <div class="card">
+          <h3>📝 Mode Texte libre (Correcteur universel)</h3>
+          <p>Basculez en un clic sur <strong>Texte libre</strong> pour corriger n'importe quel texte hors Mail (Slack, Notion, navigateur, Notes…) avec espace isolé, actions <strong>Coller &amp; Vérifier</strong>, <strong>Tout accepter &amp; Copier</strong> et accès rapide <em>Corriger le presse-papiers</em> dans la barre des menus.</p>
+        </div>
       </div>
     </div>
 
@@ -433,6 +437,10 @@
         <div class="card">
           <h3>✨ Live Inline Underlines & Popover Inside Mail</h3>
           <p>Plume draws color-coded underlines directly underneath words inside Apple Mail's composer window: hover over any underlined word (or click the floating pill badge) to inspect, edit, or apply the fix in 1 click without leaving your draft.</p>
+        </div>
+        <div class="card">
+          <h3>📝 Standalone Free Text Mode (Universal Proofreader)</h3>
+          <p>Switch to <strong>Free Text</strong> in one click to proofread any snippet outside Apple Mail (Slack, Notion, browser, Notes…) with an isolated buffer, dedicated <strong>Paste &amp; Check</strong> / <strong>Accept All &amp; Copy</strong> controls, and a <em>Check Clipboard</em> menu bar shortcut.</p>
         </div>
       </div>
     </div>
@@ -479,10 +487,25 @@
         </div>
 
         <div class="card">
-          <h3>4. Révision granulaire & Mises à jour</h3>
+          <h3>4. Mode Texte libre (Copier-Coller universel)</h3>
+          <ul>
+            <li><strong>Sélecteur de contexte :</strong> Basculez entre <strong>Texte libre</strong> et <strong>Apple Mail</strong> dans la barre supérieure. Les deux espaces conservent leur texte indépendamment : votre texte libre n'est jamais écrasé par la surveillance d'Apple Mail.</li>
+            <li><strong>Flux copier-coller rapide :</strong>
+              <ul>
+                <li><kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>V</kbd> (<strong>Coller &amp; Vérifier</strong>) : colle le presse-papiers et lance immédiatement l'analyse (un simple <kbd>⌘</kbd> + <kbd>V</kbd> dans l'éditeur déclenche aussi l'analyse automatique).</li>
+                <li><strong>Tout accepter &amp; Copier</strong> ou <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>C</kbd> (<strong>Copier le texte</strong>) : copie le texte corrigé pour le recoller dans l'application cible. Activez l'option <strong>Masquer après copie</strong> pour revenir instantanément dans votre application d'origine.</li>
+                <li><kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>⌫</kbd> (<strong>Effacer</strong>) : vide rapidement l'éditeur.</li>
+              </ul>
+            </li>
+            <li><strong>Accès depuis n'importe quelle app :</strong> Utilisez <strong>Corriger le presse-papiers</strong> depuis l'icône Plume dans la barre des menus, ou sélectionnez du texte dans n'importe quelle app puis appuyez sur <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>;</kbd> (Service macOS).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>5. Révision granulaire & Mises à jour</h3>
           <ul>
             <li><strong>Mode Indicateur léger :</strong> Cliquez directement sur un mot souligné en rouge (orthographe), bleu (grammaire) ou ambre (style) pour afficher la barre d'action rapide en bas de l'écran.</li>
-            <li><strong>Mode Éditeur détaillé :</strong> Utilisez le volet de droite pour filtrer par catégorie, accepter une correction unique (<strong>Accepter & Maj Mail</strong>), l'ignorer (<strong>✕</strong>), ou cliquer sur l'icône crayon (<strong>✏️</strong>) pour personnaliser la suggestion avant de l'appliquer.</li>
+            <li><strong>Mode Éditeur détaillé :</strong> Utilisez le volet de droite pour filtrer par catégorie, accepter une correction unique, l'ignorer (<strong>✕</strong>), ou cliquer sur l'icône crayon (<strong>✏️</strong>) pour personnaliser la suggestion avant de l'appliquer.</li>
             <li><strong>Notifications de mise à jour :</strong> Lorsqu'une nouvelle version est publiée sur GitHub, une bannière mauve s'affiche en haut de l'application avec le bouton <strong>Nouveautés (Changelog)</strong> et le lien de téléchargement direct.</li>
           </ul>
         </div>
@@ -528,10 +551,25 @@
         </div>
 
         <div class="card">
-          <h3>4. Fine-Grained Review & Auto-Update Banner</h3>
+          <h3>4. Standalone Free Text Mode (Universal Copy-Paste)</h3>
+          <ul>
+            <li><strong>Workspace Switcher:</strong> Switch between <strong>Free Text</strong> and <strong>Apple Mail</strong> in the top mode bar. Both workspaces maintain independent text buffers so background Apple Mail monitoring never overwrites your standalone text.</li>
+            <li><strong>Fast Copy-Paste Workflow:</strong>
+              <ul>
+                <li><kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>V</kbd> (<strong>Paste &amp; Check</strong>): replaces editor content with your clipboard and runs proofreading immediately (pasting with <kbd>⌘</kbd> + <kbd>V</kbd> inside the editor also triggers automatic checking).</li>
+                <li><strong>Accept All &amp; Copy</strong> or <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>C</kbd> (<strong>Copy Text</strong>): copies the corrected text to your clipboard. Enable <strong>Hide after copy</strong> to jump straight back to your target app ready to paste.</li>
+                <li><kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>⌫</kbd> (<strong>Clear</strong>): clears the editor to start fresh.</li>
+              </ul>
+            </li>
+            <li><strong>Quick Access from Any App:</strong> Click <strong>Check Clipboard</strong> in Plume's menu bar icon, or select text in any macOS app and press <kbd>⌘</kbd> + <kbd>⇧</kbd> + <kbd>;</kbd> (macOS System Service).</li>
+          </ul>
+        </div>
+
+        <div class="card">
+          <h3>5. Fine-Grained Review & Auto-Update Banner</h3>
           <ul>
             <li><strong>Light Indicator Mode:</strong> Click any underlined word (Red = Spelling, Blue = Grammar, Amber = Style) to reveal the compact bottom quick-fix bar.</li>
-            <li><strong>Fine-Grained Editor Mode:</strong> Use the right-hand inspector to filter by category, accept a single correction (<strong>Accept & Update Mail</strong>), dismiss it (<strong>✕</strong>), or click the pencil icon (<strong>✏️</strong>) to edit the suggestion before applying.</li>
+            <li><strong>Fine-Grained Editor Mode:</strong> Use the right-hand inspector to filter by category, accept a single correction, dismiss it (<strong>✕</strong>), or click the pencil icon (<strong>✏️</strong>) to edit the suggestion before applying.</li>
             <li><strong>Update Notifications:</strong> Whenever a new release is published on GitHub, a purple banner appears at the top of the app with a <strong>View Changelog</strong> modal and 1-click download.</li>
           </ul>
         </div>

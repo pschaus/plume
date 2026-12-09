@@ -17,11 +17,15 @@ struct MainEditorView: View {
 
             Divider()
 
+            modeSwitcherBar
+
+            Divider()
+
             if updateService.shouldShowBanner, let update = updateService.availableUpdate {
                 updateAvailableBanner(update)
             }
 
-            if !mailService.isAccessibilityTrusted {
+            if viewModel.workspaceMode == .appleMail && !mailService.isAccessibilityTrusted {
                 accessibilityOnboardingBanner
             }
 
@@ -42,7 +46,11 @@ struct MainEditorView: View {
 
             Divider()
 
-            mailComposeAndActionBar
+            if viewModel.workspaceMode == .freeText {
+                freeTextActionBar
+            } else {
+                mailComposeAndActionBar
+            }
         }
         .frame(minWidth: 820, minHeight: 540)
         .sheet(isPresented: $showingSettingsSheet) {
@@ -155,18 +163,6 @@ struct MainEditorView: View {
 
             Spacer(minLength: 6)
 
-            // Mode Switcher: Light Indicator vs Fine-Grained Editor
-            Picker("", selection: $viewModel.displayMode) {
-                ForEach(EditorDisplayMode.allCases) { mode in
-                    Text(l10n.modeName(mode)).tag(mode)
-                }
-            }
-            .labelsHidden()
-            .pickerStyle(.segmented)
-            .fixedSize(horizontal: true, vertical: false)
-
-            Spacer(minLength: 6)
-
             // Provider, UI Language & Settings Controls
             HStack(spacing: 8) {
                 Picker("", selection: Binding(
@@ -207,6 +203,37 @@ struct MainEditorView: View {
         .background(Color(NSColor.windowBackgroundColor))
     }
 
+    private var modeSwitcherBar: some View {
+        HStack(spacing: 12) {
+            // Workspace Context Switcher: Free Text vs Apple Mail
+            Picker("", selection: $viewModel.workspaceMode) {
+                ForEach(WorkspaceMode.allCases) { mode in
+                    Label(l10n.workspaceModeName(mode), systemImage: mode.iconName)
+                        .tag(mode)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .fixedSize(horizontal: true, vertical: false)
+            .help(l10n.workspaceModeTooltip)
+
+            Spacer(minLength: 10)
+
+            // Display Mode Switcher: Light Indicator vs Fine-Grained Editor
+            Picker("", selection: $viewModel.displayMode) {
+                ForEach(EditorDisplayMode.allCases) { mode in
+                    Text(l10n.modeName(mode)).tag(mode)
+                }
+            }
+            .labelsHidden()
+            .pickerStyle(.segmented)
+            .fixedSize(horizontal: true, vertical: false)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 7)
+        .background(Color.primary.opacity(0.03))
+    }
+
     // MARK: - Mode 1: Light Indicator Mode (Compact Inline Highlights + Popover Bar)
 
     private var lightIndicatorContent: some View {
@@ -232,10 +259,12 @@ struct MainEditorView: View {
                 text: $viewModel.text,
                 issues: viewModel.result.issues,
                 selectedIssueID: $viewModel.selectedIssueID,
+                placeholder: viewModel.workspaceMode == .freeText ? l10n.freeTextPlaceholder : "",
                 onTextEdited: {
-                    if settings.autoCheckInMail {
-                        viewModel.scheduleDebouncedCheck()
-                    }
+                    handleEditorTextEdited()
+                },
+                onTextPasted: {
+                    handleEditorTextPasted()
                 }
             )
             .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -303,11 +332,14 @@ struct MainEditorView: View {
             // Left: Full Editable Text Area with Live Underlines
             VStack(alignment: .leading, spacing: 0) {
                 HStack {
-                    Label(l10n.editableBodyHeader, systemImage: "pencil.and.outline")
-                        .font(.system(size: 12, weight: .semibold))
-                        .foregroundColor(.secondary)
+                    Label(
+                        viewModel.workspaceMode == .freeText ? l10n.editableFreeTextHeader : l10n.editableBodyHeader,
+                        systemImage: viewModel.workspaceMode == .freeText ? "doc.text" : "pencil.and.outline"
+                    )
+                    .font(.system(size: 12, weight: .semibold))
+                    .foregroundColor(.secondary)
                     Spacer()
-                    Text("\(viewModel.text.count) \(l10n.charsLabel)")
+                    Text("\(viewModel.wordCount) \(l10n.wordsLabel) · \(viewModel.text.count) \(l10n.charsLabel)")
                         .font(.system(size: 11, design: .monospaced))
                         .foregroundColor(.secondary)
                 }
@@ -321,10 +353,12 @@ struct MainEditorView: View {
                     text: $viewModel.text,
                     issues: viewModel.result.issues,
                     selectedIssueID: $viewModel.selectedIssueID,
+                    placeholder: viewModel.workspaceMode == .freeText ? l10n.freeTextPlaceholder : "",
                     onTextEdited: {
-                        if settings.autoCheckInMail {
-                            viewModel.scheduleDebouncedCheck()
-                        }
+                        handleEditorTextEdited()
+                    },
+                    onTextPasted: {
+                        handleEditorTextPasted()
                     }
                 )
             }
@@ -344,6 +378,31 @@ struct MainEditorView: View {
                         Text(l10n.analyzingWith(provider: settings.selectedProvider.rawValue, model: settings.selectedModel))
                             .font(.system(size: 12, weight: .medium))
                             .foregroundColor(.secondary)
+                        Spacer()
+                    }
+                    .frame(maxWidth: .infinity, maxHeight: .infinity)
+                } else if viewModel.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+                    VStack(spacing: 12) {
+                        Spacer()
+                        Image(systemName: "doc.on.clipboard")
+                            .font(.system(size: 34))
+                            .foregroundColor(Color(red: 0.310, green: 0.275, blue: 0.898).opacity(0.75))
+                        Text(l10n.freeTextEmptyStateSubtitle)
+                            .font(.system(size: 12, weight: .medium))
+                            .foregroundColor(.secondary)
+                            .multilineTextAlignment(.center)
+                            .padding(.horizontal, 24)
+                        if viewModel.workspaceMode == .freeText {
+                            Button {
+                                Task {
+                                    await viewModel.pasteFromClipboardAndCheck()
+                                }
+                            } label: {
+                                Label(l10n.pasteAndCheckButton, systemImage: "doc.on.clipboard")
+                            }
+                            .buttonStyle(.borderedProminent)
+                            .controlSize(.small)
+                        }
                         Spacer()
                     }
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -372,6 +431,7 @@ struct MainEditorView: View {
                                     issue: issue,
                                     l10n: l10n,
                                     isSelected: viewModel.selectedIssueID == issue.id,
+                                    showMailSyncButton: viewModel.workspaceMode == .appleMail,
                                     onSelect: {
                                         viewModel.selectedIssueID = issue.id
                                     },
@@ -443,6 +503,105 @@ struct MainEditorView: View {
                 .foregroundColor(isSelected ? (category?.color ?? Color.accentColor) : .primary)
         }
         .buttonStyle(.plain)
+    }
+
+    // MARK: - Bottom Bar: Free Text Standalone Mode
+
+    private var freeTextActionBar: some View {
+        let hasText = !viewModel.text.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+        let hasIssues = !viewModel.result.issues.isEmpty
+
+        return HStack(spacing: 10) {
+            Button {
+                Task {
+                    await viewModel.pasteFromClipboardAndCheck()
+                }
+            } label: {
+                Label(l10n.pasteAndCheckButton, systemImage: "doc.on.clipboard")
+            }
+            .buttonStyle(.bordered)
+            .keyboardShortcut("v", modifiers: [.command, .shift])
+            .help(l10n.pasteAndCheckTooltip)
+
+            Button {
+                Task {
+                    await viewModel.runSpellCheck(for: .freeText)
+                }
+            } label: {
+                HStack(spacing: 5) {
+                    if viewModel.isChecking {
+                        ProgressView().controlSize(.small)
+                    } else {
+                        Image(systemName: "sparkles")
+                    }
+                    Text(viewModel.isChecking ? l10n.checkingButton : l10n.checkSpellingButton)
+                }
+            }
+            .buttonStyle(.borderedProminent)
+            .disabled(viewModel.isChecking || !hasText)
+            .keyboardShortcut(.return, modifiers: [.command])
+
+            if hasIssues {
+                Button {
+                    viewModel.acceptAllAndCopy()
+                } label: {
+                    Label(l10n.acceptAllAndCopyButton, systemImage: "checkmark.circle.fill")
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(red: 0.14, green: 0.62, blue: 0.42))
+                .help(l10n.acceptAllAndCopyTooltip)
+            }
+
+            if !hasIssues && hasText {
+                Button {
+                    viewModel.copyCorrectedTextToClipboard()
+                } label: {
+                    Label(
+                        viewModel.justCopied ? l10n.copiedButtonFeedback : l10n.copyCorrectedTextButton,
+                        systemImage: viewModel.justCopied ? "checkmark" : "doc.on.doc"
+                    )
+                }
+                .buttonStyle(.borderedProminent)
+                .tint(Color(red: 0.14, green: 0.62, blue: 0.42))
+                .keyboardShortcut("c", modifiers: [.command, .shift])
+                .help(l10n.copyCorrectedTextTooltip)
+            } else {
+                Button {
+                    viewModel.copyCorrectedTextToClipboard()
+                } label: {
+                    Label(
+                        viewModel.justCopied ? l10n.copiedButtonFeedback : l10n.copyCorrectedTextButton,
+                        systemImage: viewModel.justCopied ? "checkmark" : "doc.on.doc"
+                    )
+                }
+                .buttonStyle(.bordered)
+                .disabled(!hasText)
+                .keyboardShortcut("c", modifiers: [.command, .shift])
+                .help(l10n.copyCorrectedTextTooltip)
+            }
+
+            Button {
+                viewModel.clearFreeText()
+            } label: {
+                Label(l10n.clearTextButton, systemImage: "trash")
+            }
+            .buttonStyle(.bordered)
+            .disabled(viewModel.text.isEmpty)
+            .keyboardShortcut(.delete, modifiers: [.command, .shift])
+            .help(l10n.clearTextTooltip)
+
+            Spacer()
+
+            Toggle(l10n.hideAfterCopyShortToggle, isOn: $settings.hideAfterCopy)
+                .toggleStyle(.checkbox)
+                .controlSize(.small)
+                .font(.system(size: 11))
+                .foregroundColor(.secondary)
+                .help(l10n.hideAfterCopyTooltip)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 10)
+        .background(Color(NSColor.windowBackgroundColor))
     }
 
     // MARK: - Bottom Bar: Apple Mail Live Sync & Compose
@@ -555,6 +714,32 @@ struct MainEditorView: View {
 
     // MARK: - Helpers
 
+    private func handleEditorTextEdited() {
+        switch viewModel.workspaceMode {
+        case .freeText:
+            if settings.autoCheckInFreeText {
+                viewModel.scheduleDebouncedCheck(for: .freeText)
+            }
+        case .appleMail:
+            if settings.autoCheckInMail {
+                viewModel.scheduleDebouncedCheck(for: .appleMail)
+            }
+        }
+    }
+
+    private func handleEditorTextPasted() {
+        switch viewModel.workspaceMode {
+        case .freeText:
+            if settings.autoCheckInFreeText {
+                viewModel.scheduleDebouncedCheck(for: .freeText, delayNanoseconds: 450_000_000)
+            }
+        case .appleMail:
+            if settings.autoCheckInMail {
+                viewModel.scheduleDebouncedCheck(for: .appleMail, delayNanoseconds: 600_000_000)
+            }
+        }
+    }
+
     private func count(for category: IssueCategory) -> Int {
         viewModel.result.issues.filter { $0.type == category }.count
     }
@@ -614,6 +799,7 @@ struct IssueGranularCard: View {
     let issue: SpellIssue
     let l10n: L10n
     let isSelected: Bool
+    let showMailSyncButton: Bool
     let onSelect: () -> Void
     let onAccept: () -> Void
     let onAcceptAndSyncMail: () -> Void
@@ -704,18 +890,20 @@ struct IssueGranularCard: View {
                 .tint(Color(red: 0.14, green: 0.62, blue: 0.42))
                 .controlSize(.small)
 
-                Button {
-                    if isEditingCustom {
-                        onSuggestionChanged(editableSuggestion)
-                        isEditingCustom = false
+                if showMailSyncButton {
+                    Button {
+                        if isEditingCustom {
+                            onSuggestionChanged(editableSuggestion)
+                            isEditingCustom = false
+                        }
+                        onAcceptAndSyncMail()
+                    } label: {
+                        Label(l10n.acceptAndUpdateMailButton, systemImage: "envelope.badge.shield.half.filled")
+                            .font(.system(size: 11))
                     }
-                    onAcceptAndSyncMail()
-                } label: {
-                    Label(l10n.acceptAndUpdateMailButton, systemImage: "envelope.badge.shield.half.filled")
-                        .font(.system(size: 11))
+                    .buttonStyle(.bordered)
+                    .controlSize(.small)
                 }
-                .buttonStyle(.bordered)
-                .controlSize(.small)
 
                 Spacer()
             }

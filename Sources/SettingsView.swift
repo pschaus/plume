@@ -144,6 +144,15 @@ struct SettingsView: View {
                 .padding(8)
             }
 
+            // Free Text Mode Settings
+            GroupBox(label: Label(l10n.freeTextBehaviorSection, systemImage: "doc.text")) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Toggle(l10n.autoCheckFreeTextToggle, isOn: $settings.autoCheckInFreeText)
+                    Toggle(l10n.hideAfterCopyToggle, isOn: $settings.hideAfterCopy)
+                }
+                .padding(8)
+            }
+
             // Apple Mail Overlay & Accessibility Settings
             GroupBox(label: Label(l10n.mailBehaviorSection, systemImage: "envelope.badge")) {
                 VStack(alignment: .leading, spacing: 8) {

@@ -5,8 +5,8 @@
 <h1 align="center">Plume</h1>
 
 <p align="center">
-  <strong>Native macOS AI Spell, Grammar & Style Assistant for Apple Mail</strong><br/>
-  <em>Assistant IA natif de correction orthographique, grammaticale et stylistique pour Apple Mail sur macOS</em>
+  <strong>Native macOS AI Spell, Grammar & Style Assistant — Apple Mail & Standalone Free Text</strong><br/>
+  <em>Assistant IA natif de correction orthographique, grammaticale et stylistique sur macOS — Apple Mail & Mode Texte libre</em>
 </p>
 
 <p align="center">
@@ -19,7 +19,7 @@
 
 ## ✨ Overview
 
-**Plume** (`Plume.app`) is a native macOS application built with **Swift 6, SwiftUI, and AppKit** that integrates with **Apple Mail** (`Mail.app`) to check spelling, grammar, and style in your email drafts.
+**Plume** (`Plume.app`) is a native macOS application built with **Swift 6, SwiftUI, and AppKit** that works both as a **standalone universal text proofreader** (fast copy-paste workflow for any app) and as a deeply integrated assistant for **Apple Mail** (`Mail.app`).
 
 Bring your own cloud API key (**Google Gemini, Anthropic Claude, OpenAI, OpenRouter**) or run **100% locally and privately for free** using **Ollama** (e.g. `gemma4:latest`).
 
@@ -54,6 +54,10 @@ Clean color-coded inline underlines (**Red** = Spelling, **Blue** = Grammar, **A
   - **OpenRouter**: Unified access to Gemini, Claude, OpenAI, and Llama models.
 - **🌍 Automatic Language Recognition**:
   - Automatically detects the language of your draft (`🇫🇷 Français`, `🇬🇧 English`, `🇪🇸 Español`, `🇩🇪 Deutsch`, `🇳🇱 Nederlands`, `🇮🇹 Italiano`, `🇵🇹 Português`) and provides explanations in that same language.
+- **📝 Standalone Free Text Mode (Universal Copy-Paste Proofreader)**:
+  - **Dedicated Workspace Switcher (`Free Text` / `Apple Mail`)**: Switch seamlessly between standalone proofreading and Apple Mail with completely isolated text buffers (background Apple Mail monitoring never overwrites your free text) and a general-writing AI prompt.
+  - **Fast Copy-Paste Action Bar**: **Paste & Check (`⌘⇧V`)**, **Check (`⌘↩`)**, **Accept All & Copy**, **Copy Text (`⌘⇧C`)**, **Clear (`⌘⇧⌫`)**, optional **Hide after copy** toggle, live word/character counter, and automatic fast checking on paste (`⌘V`).
+  - **Menu Bar & System-Wide Access**: Trigger **Check Clipboard (Free Text)** or **New Free Text** from Plume's menu bar icon, or select text in any macOS app and press **`⌘⇧;`** (*Services → Check Spelling & Grammar with Plume*).
 - **✉️ Native Apple Mail Integration**:
   - **Live Inline Underlines & Hover Popover Inside Apple Mail**: Draws color-coded underlines (**Red** = Spelling, **Blue** = Grammar, **Amber** = Style) directly under words in Apple Mail's composer window via `AXBoundsForRange`. Hover over any underlined word (or click the floating pill badge) to apply, customize, or ignore a suggestion right inside Apple Mail.
   - **Context-Aware Floating Pill**: Appears in the bottom-right corner **only** when an Apple Mail compose/reply window is active in the foreground, and hides automatically everywhere else.

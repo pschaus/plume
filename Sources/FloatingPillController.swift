@@ -107,7 +107,7 @@ struct FloatingPillView: View {
         HStack(spacing: 8) {
             // Circular status badge (toggles inline popover in Mail when issues exist, or opens editor)
             Button {
-                if !viewModel.result.issues.isEmpty {
+                if !viewModel.mailBuffer.result.issues.isEmpty {
                     overlayController.togglePopoverFromPill()
                 } else {
                     onOpenEditor()
@@ -119,12 +119,12 @@ struct FloatingPillView: View {
                             .fill(badgeColor)
                             .frame(width: 28, height: 28)
 
-                        if viewModel.isChecking {
+                        if viewModel.isCheckingMail {
                             ProgressView()
                                 .controlSize(.small)
                                 .tint(.white)
-                        } else if !viewModel.result.issues.isEmpty {
-                            Text("\(viewModel.result.issues.count)")
+                        } else if !viewModel.mailBuffer.result.issues.isEmpty {
+                            Text("\(viewModel.mailBuffer.result.issues.count)")
                                 .font(.system(size: 13, weight: .bold, design: .rounded))
                                 .foregroundColor(.white)
                         } else {
@@ -136,9 +136,9 @@ struct FloatingPillView: View {
 
                     VStack(alignment: .leading, spacing: 1) {
                         HStack(spacing: 4) {
-                            Text(viewModel.result.displayFlag)
+                            Text(viewModel.mailBuffer.result.displayFlag)
                                 .font(.system(size: 12))
-                            Text(l10n.localizedDetectedLanguage(viewModel.result.detectedLanguage))
+                            Text(l10n.localizedDetectedLanguage(viewModel.mailBuffer.result.detectedLanguage))
                                 .font(.system(size: 12, weight: .semibold))
                                 .foregroundColor(.primary)
                                 .lineLimit(1)
@@ -187,9 +187,9 @@ struct FloatingPillView: View {
             .controlSize(.small)
             .help(l10n.pullFromMailTooltip)
 
-            if !viewModel.result.issues.isEmpty {
+            if !viewModel.mailBuffer.result.issues.isEmpty {
                 Button {
-                    viewModel.acceptAll(syncToMail: true)
+                    viewModel.acceptAll(in: .appleMail, syncToMail: true)
                 } label: {
                     Text(l10n.pillFixAllButton)
                         .font(.system(size: 11, weight: .semibold))
@@ -221,26 +221,26 @@ struct FloatingPillView: View {
     }
 
     private var badgeColor: Color {
-        if viewModel.isChecking {
+        if viewModel.isCheckingMail {
             return .blue
         }
         if !overlayController.isInlineHighlightEnabled {
             return .gray
         }
-        if viewModel.result.issues.isEmpty {
+        if viewModel.mailBuffer.result.issues.isEmpty {
             return Color(red: 0.14, green: 0.65, blue: 0.42) // Emerald Green
         }
         return Color(red: 0.90, green: 0.22, blue: 0.27) // Mistake Red
     }
 
     private var statusSubtitle: String {
-        if viewModel.isChecking {
+        if viewModel.isCheckingMail {
             return l10n.pillCheckingStatus(provider: settings.selectedProvider.rawValue)
         }
         if !overlayController.isInlineHighlightEnabled {
             return l10n.pillHighlightDisabledStatus
         }
-        let count = viewModel.result.issues.count
+        let count = viewModel.mailBuffer.result.issues.count
         if count == 0 {
             return l10n.pillNoIssuesStatus
         }

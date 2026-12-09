@@ -5,7 +5,9 @@ struct HighlightedTextEditor: NSViewRepresentable {
     @Binding var text: String
     var issues: [SpellIssue]
     @Binding var selectedIssueID: UUID?
+    var placeholder: String = ""
     var onTextEdited: () -> Void
+    var onTextPasted: (() -> Void)? = nil
 
     func makeCoordinator() -> Coordinator {
         Coordinator(self)
@@ -47,8 +49,12 @@ struct HighlightedTextEditor: NSViewRepresentable {
         textView.autoresizingMask = [.width]
         textView.textContainer?.widthTracksTextView = true
 
+        textView.placeholderText = placeholder
         textView.onCharacterIndexClicked = { charIndex in
             coordinator.handleClick(atCharacterIndex: charIndex)
+        }
+        textView.onDidPaste = {
+            coordinator.handlePaste()
         }
     }
 
@@ -56,13 +62,25 @@ struct HighlightedTextEditor: NSViewRepresentable {
         context.coordinator.parent = self
         guard let textView = context.coordinator.textView else { return }
 
+        if textView.placeholderText != placeholder {
+            textView.placeholderText = placeholder
+            textView.needsDisplay = true
+        }
+
         let textChanged = (textView.string != text)
         if textChanged {
-            let selectedRanges = textView.selectedRanges
+            let maxLen = (text as NSString).length
+            let clampedRanges: [NSValue] = textView.selectedRanges.map { value in
+                let r = value.rangeValue
+                let loc = min(r.location, maxLen)
+                let len = min(r.length, max(0, maxLen - loc))
+                return NSValue(range: NSRange(location: loc, length: len))
+            }
             context.coordinator.isProgrammaticUpdate = true
             textView.string = text
-            textView.selectedRanges = selectedRanges
+            textView.selectedRanges = clampedRanges
             context.coordinator.isProgrammaticUpdate = false
+            textView.needsDisplay = true
         }
 
         if textChanged
@@ -90,7 +108,20 @@ struct HighlightedTextEditor: NSViewRepresentable {
         func textDidChange(_ notification: Notification) {
             guard !isProgrammaticUpdate, let tv = textView else { return }
             parent.text = tv.string
+            tv.needsDisplay = true
             parent.onTextEdited()
+            applyHighlights()
+        }
+
+        func handlePaste() {
+            guard let tv = textView else { return }
+            parent.text = tv.string
+            tv.needsDisplay = true
+            if let onTextPasted = parent.onTextPasted {
+                onTextPasted()
+            } else {
+                parent.onTextEdited()
+            }
             applyHighlights()
         }
 
@@ -163,12 +194,43 @@ struct HighlightedTextEditor: NSViewRepresentable {
 }
 
 final class ClickableSpellTextView: NSTextView {
+    var placeholderText: String = ""
     var onCharacterIndexClicked: ((Int) -> Void)?
+    var onDidPaste: (() -> Void)?
 
     override func mouseDown(with event: NSEvent) {
         super.mouseDown(with: event)
         let point = convert(event.locationInWindow, from: nil)
         let charIndex = characterIndexForInsertion(at: point)
         onCharacterIndexClicked?(charIndex)
+    }
+
+    override func paste(_ sender: Any?) {
+        super.paste(sender)
+        onDidPaste?()
+    }
+
+    override func pasteAsPlainText(_ sender: Any?) {
+        super.pasteAsPlainText(sender)
+        onDidPaste?()
+    }
+
+    override func draw(_ dirtyRect: NSRect) {
+        super.draw(dirtyRect)
+        if string.isEmpty && !placeholderText.isEmpty {
+            let attrs: [NSAttributedString.Key: Any] = [
+                .font: NSFont.systemFont(ofSize: 15, weight: .regular),
+                .foregroundColor: NSColor.placeholderTextColor
+            ]
+            let inset = textContainerInset
+            let padding = textContainer?.lineFragmentPadding ?? 5
+            let drawRect = NSRect(
+                x: inset.width + padding,
+                y: inset.height,
+                width: max(0, bounds.width - (inset.width + padding) * 2),
+                height: max(0, bounds.height - inset.height * 2)
+            )
+            (placeholderText as NSString).draw(in: drawRect, withAttributes: attrs)
+        }
     }
 }

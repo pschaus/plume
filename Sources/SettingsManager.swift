@@ -36,9 +36,27 @@ final class SettingsManager: ObservableObject {
         }
     }
 
+    @Published var workspaceMode: WorkspaceMode {
+        didSet {
+            UserDefaults.standard.set(workspaceMode.rawValue, forKey: "workspaceMode")
+        }
+    }
+
     @Published var autoCheckInMail: Bool {
         didSet {
             UserDefaults.standard.set(autoCheckInMail, forKey: "autoCheckInMail")
+        }
+    }
+
+    @Published var autoCheckInFreeText: Bool {
+        didSet {
+            UserDefaults.standard.set(autoCheckInFreeText, forKey: "autoCheckInFreeText")
+        }
+    }
+
+    @Published var hideAfterCopy: Bool {
+        didSet {
+            UserDefaults.standard.set(hideAfterCopy, forKey: "hideAfterCopy")
         }
     }
 
@@ -62,8 +80,13 @@ final class SettingsManager: ObservableObject {
         let savedModel = UserDefaults.standard.string(forKey: "selectedModel_\(initialProvider.rawValue)")
         self.selectedModel = savedModel ?? initialProvider.defaultModel
 
+        let savedWorkspaceRaw = UserDefaults.standard.string(forKey: "workspaceMode")
+        self.workspaceMode = WorkspaceMode(rawValue: savedWorkspaceRaw ?? "") ?? .freeText
+
         self.ollamaEndpoint = UserDefaults.standard.string(forKey: "ollamaEndpoint") ?? "http://localhost:11434"
         self.autoCheckInMail = UserDefaults.standard.object(forKey: "autoCheckInMail") as? Bool ?? true
+        self.autoCheckInFreeText = UserDefaults.standard.object(forKey: "autoCheckInFreeText") as? Bool ?? true
+        self.hideAfterCopy = UserDefaults.standard.object(forKey: "hideAfterCopy") as? Bool ?? false
         self.showFloatingPill = UserDefaults.standard.object(forKey: "showFloatingPill") as? Bool ?? true
 
         // Load API keys from UserDefaults + environment variables fallback

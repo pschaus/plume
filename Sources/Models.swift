@@ -162,7 +162,28 @@ struct SpellCheckResult: Codable, Equatable {
     }
 }
 
-// MARK: - View Mode
+// MARK: - View Mode & Workspace Mode
+
+enum WorkspaceMode: String, CaseIterable, Codable, Identifiable {
+    case freeText = "freeText"
+    case appleMail = "appleMail"
+
+    var id: String { rawValue }
+
+    var iconName: String {
+        switch self {
+        case .freeText: return "doc.text"
+        case .appleMail: return "envelope"
+        }
+    }
+}
+
+struct EditorBuffer: Equatable {
+    var text: String = ""
+    var result: SpellCheckResult = .empty
+    var selectedIssueID: UUID? = nil
+    var selectedCategoryFilter: IssueCategory? = nil
+}
 
 enum EditorDisplayMode: String, CaseIterable, Identifiable {
     case lightIndicator = "Light Indicator"

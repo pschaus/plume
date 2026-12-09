@@ -26,21 +26,36 @@ enum LLMError: LocalizedError {
 final class LLMService: Sendable {
     static let shared = LLMService()
 
-    private let systemInstruction = """
-    You are Plume, a precise, multilingual spell, grammar, and style checker integrated into Apple Mail.
-    Analyze the user's email text carefully:
-    1. Automatically detect the primary language of the text (e.g. "French", "English", "Spanish", "German", "Dutch") and provide its 2-letter ISO code or flag emoji in `languageFlag`.
-    2. Identify EVERY:
-       - "spelling": typos, misspellings, wrong verb conjugations (e.g. "envoyerai" -> "enverrai", "beaucoups" -> "beaucoup", "recieve" -> "receive").
-       - "grammar": plural/singular agreement, gender agreement, missing articles, wrong prepositions, punctuation errors (e.g. "les document" -> "les documents", "a apple" -> "an apple").
-       - "style": awkward phrasing or clarity improvements (only when clearly helpful).
-    3. CRITICAL RULES:
-       - `original` MUST be an EXACT substring copied verbatim from the user's input text. Include 1-2 surrounding words if needed to disambiguate (for example, "les document" -> "les documents").
-       - `suggestion` MUST be the exact replacement for `original`.
-       - `explanation` MUST be concise (1 short sentence) written in the same language as the detected text.
-       - Never include an issue where `original` and `suggestion` are identical.
-       - Respond ONLY with valid JSON matching the schema.
-    """
+    private func systemInstruction(for workspaceMode: WorkspaceMode) -> String {
+        let contextIntro: String
+        switch workspaceMode {
+        case .appleMail:
+            contextIntro = """
+            You are Plume, a precise, multilingual spell, grammar, and style checker integrated into Apple Mail.
+            Analyze the user's email text carefully:
+            """
+        case .freeText:
+            contextIntro = """
+            You are Plume, a precise, multilingual spell, grammar, and style checker for general writing (messages, notes, posts, articles, documents).
+            Analyze the user's text carefully without assuming it is an email (do not add greetings, sign-offs, or email formalities unless already present):
+            """
+        }
+
+        return """
+        \(contextIntro)
+        1. Automatically detect the primary language of the text (e.g. "French", "English", "Spanish", "German", "Dutch") and provide its 2-letter ISO code or flag emoji in `languageFlag`.
+        2. Identify EVERY:
+           - "spelling": typos, misspellings, wrong verb conjugations (e.g. "envoyerai" -> "enverrai", "beaucoups" -> "beaucoup", "recieve" -> "receive").
+           - "grammar": plural/singular agreement, gender agreement, missing articles, wrong prepositions, punctuation errors (e.g. "les document" -> "les documents", "a apple" -> "an apple").
+           - "style": awkward phrasing or clarity improvements (only when clearly helpful).
+        3. CRITICAL RULES:
+           - `original` MUST be an EXACT substring copied verbatim from the user's input text. Include 1-2 surrounding words if needed to disambiguate (for example, "les document" -> "les documents").
+           - `suggestion` MUST be the exact replacement for `original`.
+           - `explanation` MUST be concise (1 short sentence) written in the same language as the detected text.
+           - Never include an issue where `original` and `suggestion` are identical.
+           - Respond ONLY with valid JSON matching the schema.
+        """
+    }
 
     private var jsonSchema: [String: Any] {
         [
@@ -89,7 +104,8 @@ final class LLMService: Sendable {
         provider: LLMProvider,
         model: String,
         apiKey: String,
-        ollamaEndpoint: String = "http://localhost:11434"
+        ollamaEndpoint: String = "http://localhost:11434",
+        workspaceMode: WorkspaceMode = .freeText
     ) async throws -> SpellCheckResult {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else {
@@ -100,16 +116,20 @@ final class LLMService: Sendable {
             throw LLMError.missingAPIKey(provider)
         }
 
+        let instruction = systemInstruction(for: workspaceMode)
+        let textKind = workspaceMode == .appleMail ? "email text" : "text"
+
         let rawJSON: String
         switch provider {
         case .gemini:
-            rawJSON = try await callGeminiInteractions(text: text, model: model, apiKey: apiKey)
+            rawJSON = try await callGeminiInteractions(text: text, textKind: textKind, systemInstruction: instruction, model: model, apiKey: apiKey)
         case .anthropic:
-            rawJSON = try await callAnthropic(text: text, model: model, apiKey: apiKey)
+            rawJSON = try await callAnthropic(text: text, textKind: textKind, systemInstruction: instruction, model: model, apiKey: apiKey)
         case .openai:
             rawJSON = try await callOpenAICompatible(
                 endpoint: "https://api.openai.com/v1/chat/completions",
                 text: text,
+                systemInstruction: instruction,
                 model: model,
                 apiKey: apiKey,
                 extraHeaders: [:]
@@ -118,6 +138,7 @@ final class LLMService: Sendable {
             rawJSON = try await callOpenAICompatible(
                 endpoint: "https://openrouter.ai/api/v1/chat/completions",
                 text: text,
+                systemInstruction: instruction,
                 model: model,
                 apiKey: apiKey,
                 extraHeaders: [
@@ -126,7 +147,7 @@ final class LLMService: Sendable {
                 ]
             )
         case .ollama:
-            rawJSON = try await callOllama(text: text, model: model, endpoint: ollamaEndpoint)
+            rawJSON = try await callOllama(text: text, systemInstruction: instruction, model: model, endpoint: ollamaEndpoint)
         }
 
         let cleanedJSON = extractJSONObject(from: rawJSON)
@@ -156,7 +177,7 @@ final class LLMService: Sendable {
 
     // MARK: - 1. Google Gemini (Interactions API v1beta/interactions)
 
-    private func callGeminiInteractions(text: String, model: String, apiKey: String) async throws -> String {
+    private func callGeminiInteractions(text: String, textKind: String, systemInstruction: String, model: String, apiKey: String) async throws -> String {
         guard let url = URL(string: "https://generativelanguage.googleapis.com/v1beta/interactions") else {
             throw LLMError.invalidURL
         }
@@ -171,7 +192,7 @@ final class LLMService: Sendable {
         let body: [String: Any] = [
             "model": model,
             "system_instruction": systemInstruction,
-            "input": "Check the following email text and return JSON:\n\n\(text)",
+            "input": "Check the following \(textKind) and return JSON:\n\n\(text)",
             "store": false,
             "response_format": [
                 "type": "text",
@@ -217,7 +238,7 @@ final class LLMService: Sendable {
 
     // MARK: - 2. Anthropic Claude (/v1/messages)
 
-    private func callAnthropic(text: String, model: String, apiKey: String) async throws -> String {
+    private func callAnthropic(text: String, textKind: String, systemInstruction: String, model: String, apiKey: String) async throws -> String {
         guard let url = URL(string: "https://api.anthropic.com/v1/messages") else {
             throw LLMError.invalidURL
         }
@@ -244,7 +265,7 @@ final class LLMService: Sendable {
             "messages": [
                 [
                     "role": "user",
-                    "content": "Check this email text and return ONLY the JSON object:\n\n\(text)"
+                    "content": "Check this \(textKind) and return ONLY the JSON object:\n\n\(text)"
                 ]
             ]
         ]
@@ -274,6 +295,7 @@ final class LLMService: Sendable {
     private func callOpenAICompatible(
         endpoint: String,
         text: String,
+        systemInstruction: String,
         model: String,
         apiKey: String,
         extraHeaders: [String: String]
@@ -337,7 +359,7 @@ final class LLMService: Sendable {
 
     // MARK: - 4. Ollama Local (/api/chat)
 
-    private func callOllama(text: String, model: String, endpoint: String) async throws -> String {
+    private func callOllama(text: String, systemInstruction: String, model: String, endpoint: String) async throws -> String {
         let base = endpoint.trimmingCharacters(in: CharacterSet(charactersIn: "/"))
         guard let url = URL(string: "\(base)/api/chat") else {
             throw LLMError.invalidURL

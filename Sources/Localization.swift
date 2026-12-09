@@ -40,6 +40,21 @@ struct L10n {
         }
     }
 
+    func workspaceModeName(_ mode: WorkspaceMode) -> String {
+        switch mode {
+        case .freeText:
+            return lang == .french ? "Texte libre" : "Free Text"
+        case .appleMail:
+            return "Apple Mail"
+        }
+    }
+
+    var workspaceModeTooltip: String {
+        lang == .french
+            ? "Basculer entre le correcteur de texte libre (copier-coller) et l'intégration Apple Mail"
+            : "Switch between standalone Free Text proofreader (copy-paste) and Apple Mail integration"
+    }
+
     func categoryName(_ category: IssueCategory) -> String {
         switch category {
         case .spelling:
@@ -125,6 +140,28 @@ struct L10n {
         lang == .french
             ? "Corps de l'e-mail éditable (cliquez sur un passage souligné ou modifiez librement)"
             : "Editable Email Body (Click any underlined span or edit freely)"
+    }
+
+    var editableFreeTextHeader: String {
+        lang == .french
+            ? "Texte libre éditable (collez un texte, corrigez, puis copiez le résultat)"
+            : "Editable Free Text (Paste any text, review fixes, then copy the result)"
+    }
+
+    var freeTextPlaceholder: String {
+        lang == .french
+            ? "Collez votre texte ici (⌘V) ou cliquez sur « Coller & Vérifier » ci-dessous…"
+            : "Paste your text here (⌘V) or click \"Paste & Check\" below…"
+    }
+
+    var freeTextEmptyStateSubtitle: String {
+        lang == .french
+            ? "Collez ou saisissez un texte à gauche pour lancer la vérification."
+            : "Paste or type any text on the left to start checking."
+    }
+
+    var wordsLabel: String {
+        lang == .french ? "mots" : "words"
     }
 
     var charsLabel: String {
@@ -245,6 +282,61 @@ struct L10n {
         lang == .french ? "Envoyer via Mail" : "Send in Mail"
     }
 
+    // MARK: - Bottom Free Text Bar
+    var pasteAndCheckButton: String {
+        lang == .french ? "Coller & Vérifier" : "Paste & Check"
+    }
+
+    var pasteAndCheckTooltip: String {
+        lang == .french
+            ? "Remplacer le texte par le contenu du presse-papiers et lancer la vérification (⌘⇧V)"
+            : "Replace editor text with clipboard contents and run spell check (⌘⇧V)"
+    }
+
+    var copyCorrectedTextButton: String {
+        lang == .french ? "Copier le texte" : "Copy Text"
+    }
+
+    var copiedButtonFeedback: String {
+        lang == .french ? "Copié !" : "Copied!"
+    }
+
+    var copyCorrectedTextTooltip: String {
+        lang == .french
+            ? "Copier le texte corrigé dans le presse-papiers (⌘⇧C)"
+            : "Copy corrected text to clipboard (⌘⇧C)"
+    }
+
+    var acceptAllAndCopyButton: String {
+        lang == .french ? "Tout accepter & Copier" : "Accept All & Copy"
+    }
+
+    var acceptAllAndCopyTooltip: String {
+        lang == .french
+            ? "Appliquer toutes les corrections et copier le résultat dans le presse-papiers"
+            : "Apply all suggestions and copy the clean text to clipboard"
+    }
+
+    var clearTextButton: String {
+        lang == .french ? "Effacer" : "Clear"
+    }
+
+    var clearTextTooltip: String {
+        lang == .french
+            ? "Effacer le texte pour recommencer (⌘⇧⌫)"
+            : "Clear text to start fresh (⌘⇧⌫)"
+    }
+
+    var hideAfterCopyShortToggle: String {
+        lang == .french ? "Masquer après copie" : "Hide after copy"
+    }
+
+    var hideAfterCopyTooltip: String {
+        lang == .french
+            ? "Masque automatiquement Plume après avoir copié le texte pour revenir dans votre application"
+            : "Automatically hide Plume after copying so you return straight to your target app"
+    }
+
     // MARK: - Floating Pill & Menu Bar
     var pillCheckMailButton: String {
         lang == .french ? "Lire Mail" : "Check Mail"
@@ -288,6 +380,20 @@ struct L10n {
 
     var menuOpenEditor: String {
         lang == .french ? "Ouvrir l'éditeur Plume" : "Open Plume Editor"
+    }
+
+    var menuCheckClipboard: String {
+        lang == .french ? "Corriger le presse-papiers (Texte libre)" : "Check Clipboard (Free Text)"
+    }
+
+    var menuNewFreeText: String {
+        lang == .french ? "Nouveau texte libre" : "New Free Text"
+    }
+
+    func menuAcceptAllAndCopy(_ count: Int) -> String {
+        lang == .french
+            ? "Tout accepter & Copier (\(count))"
+            : "Accept All & Copy (\(count))"
     }
 
     var menuPullAndCheck: String {
@@ -349,6 +455,22 @@ struct L10n {
 
     var ollamaURLField: String {
         lang == .french ? "URL Ollama :" : "Ollama URL:"
+    }
+
+    var freeTextBehaviorSection: String {
+        lang == .french ? "Mode Texte libre (Correcteur universel)" : "Free Text Mode (Standalone Proofreader)"
+    }
+
+    var autoCheckFreeTextToggle: String {
+        lang == .french
+            ? "Vérifier automatiquement après collage ou pause de frappe"
+            : "Automatically check after pasting or typing pause"
+    }
+
+    var hideAfterCopyToggle: String {
+        lang == .french
+            ? "Masquer Plume automatiquement après « Copier le texte »"
+            : "Automatically hide Plume after clicking \"Copy Text\""
     }
 
     var mailBehaviorSection: String {
@@ -414,5 +536,31 @@ struct L10n {
         lang == .french
             ? "\(errorDesc) (Le texte corrigé a aussi été copié dans le presse-papiers — faites ⌘V dans Mail)."
             : "\(errorDesc) (Text has also been copied to your Clipboard — press ⌘V in Mail)."
+    }
+
+    var copiedToClipboardToast: String {
+        lang == .french
+            ? "Texte copié dans le presse-papiers ! Collez-le où vous voulez (⌘V)."
+            : "Text copied to clipboard! Paste it anywhere (⌘V)."
+    }
+
+    func acceptedAllAndCopiedToast(_ count: Int) -> String {
+        if lang == .french {
+            return "\(count) correction\(count <= 1 ? "" : "s") appliquée\(count <= 1 ? "" : "s") et texte copié dans le presse-papiers !"
+        } else {
+            return "Applied \(count) fix\(count <= 1 ? "" : "es") and copied text to clipboard!"
+        }
+    }
+
+    var clipboardEmptyToast: String {
+        lang == .french
+            ? "Le presse-papiers ne contient aucun texte à vérifier."
+            : "Clipboard does not contain any text to check."
+    }
+
+    func pastedFromClipboardToast(_ count: Int) -> String {
+        lang == .french
+            ? "Texte collé depuis le presse-papiers (\(count) caractères)"
+            : "Pasted text from clipboard (\(count) chars)"
     }
 }
