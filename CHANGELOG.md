@@ -5,6 +5,18 @@ All notable changes to **Plume** will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.2.0] - 2026-12-09
+
+### ✨ New Features (FR / EN)
+- **FR** :
+  - ✨ **Mode Texte libre (Correcteur universel hors Apple Mail)** : Nouveau sélecteur **Texte libre / Apple Mail** avec espaces de travail isolés (votre texte libre n'est jamais écrasé par la surveillance Apple Mail) et prompt IA adapté aux textes généraux.
+  - ✨ **Barre d'actions Copier-Coller rapide** : Boutons et raccourcis dédiés **Coller & Vérifier (`⌘⇧V`)**, **Tout accepter & Copier**, **Copier le texte (`⌘⇧C`)**, **Effacer (`⌘⇧⌫`)**, option **Masquer après copie**, compteur mots/caractères et analyse automatique rapide dès le collage (`⌘V`).
+  - ✨ **Accès rapide depuis toutes les applications** : Nouvelles actions **Corriger le presse-papiers** et **Nouveau texte libre** dans la barre des menus, et bascule automatique en mode *Texte libre* depuis le Service macOS (`⌘⇧;`).
+- **EN**:
+  - ✨ **Standalone Free Text Mode (Universal Proofreader)**: New **Free Text / Apple Mail** workspace switcher with isolated text buffers (background Apple Mail monitoring never overwrites your free text) and a general-writing AI prompt.
+  - ✨ **Fast Copy-Paste Action Bar**: Dedicated **Paste & Check (`⌘⇧V`)**, **Accept All & Copy**, **Copy Text (`⌘⇧C`)**, **Clear (`⌘⇧⌫`)**, optional **Hide after copy**, live word/character counter, and fast automatic checking on paste (`⌘V`).
+  - ✨ **Quick Access from Any App**: New **Check Clipboard** and **New Free Text** menu bar actions, plus automatic switch to Free Text mode when invoked via the macOS System Service (`⌘⇧;`).
+
 ## [1.1.2] - 2026-11-19
 
 ### 🐛 Bug Fixes (FR / EN)

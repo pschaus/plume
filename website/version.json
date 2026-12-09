@@ -1,11 +1,11 @@
 {
-  "version": "1.1.2",
-  "name": "Plume v1.1.2",
-  "title": "Plume v1.1.2",
-  "published_at": "2026-11-19T16:01:43.000Z",
-  "notes": "### 🐛 Bug Fixes (FR / EN)\n- **FR** :\n  - 🐛 **Correction d'un crash au démarrage (`EXC_BREAKPOINT` / verrou récursif `libdispatch`)** : Corrige un cycle d'initialisation récursif entre les singletons `MailIntegrationService.shared` et `MailInlineOverlayController.shared` lorsque Plume est lancé au premier plan (merci à Leandro pour le rapport et le diagnostic).\n- **EN**:\n  - 🐛 **Fixed Launch Crash (`EXC_BREAKPOINT` / `libdispatch` Recursive Lock)**: Resolved a recursive singleton initialization cycle between `MailIntegrationService.shared` and `MailInlineOverlayController.shared` when launching Plume in the foreground (thanks to Leandro for the report and diagnosis).",
-  "html_url": "https://github.com/pschaus/plume/releases/tag/v1.1.2",
+  "version": "1.2.0",
+  "name": "Plume v1.2.0",
+  "title": "Plume v1.2.0",
+  "published_at": "2026-12-09T12:07:57.000Z",
+  "notes": "### ✨ New Features (FR / EN)\n- **FR** :\n  - ✨ **Mode Texte libre (Correcteur universel hors Apple Mail)** : Nouveau sélecteur **Texte libre / Apple Mail** avec espaces de travail isolés (votre texte libre n'est jamais écrasé par la surveillance Apple Mail) et prompt IA adapté aux textes généraux.\n  - ✨ **Barre d'actions Copier-Coller rapide** : Boutons et raccourcis dédiés **Coller & Vérifier (`⌘⇧V`)**, **Tout accepter & Copier**, **Copier le texte (`⌘⇧C`)**, **Effacer (`⌘⇧⌫`)**, option **Masquer après copie**, compteur mots/caractères et analyse automatique rapide dès le collage (`⌘V`).\n  - ✨ **Accès rapide depuis toutes les applications** : Nouvelles actions **Corriger le presse-papiers** et **Nouveau texte libre** dans la barre des menus, et bascule automatique en mode *Texte libre* depuis le Service macOS (`⌘⇧;`).\n- **EN**:\n  - ✨ **Standalone Free Text Mode (Universal Proofreader)**: New **Free Text / Apple Mail** workspace switcher with isolated text buffers (background Apple Mail monitoring never overwrites your free text) and a general-writing AI prompt.\n  - ✨ **Fast Copy-Paste Action Bar**: Dedicated **Paste & Check (`⌘⇧V`)**, **Accept All & Copy**, **Copy Text (`⌘⇧C`)**, **Clear (`⌘⇧⌫`)**, optional **Hide after copy**, live word/character counter, and fast automatic checking on paste (`⌘V`).\n  - ✨ **Quick Access from Any App**: New **Check Clipboard** and **New Free Text** menu bar actions, plus automatic switch to Free Text mode when invoked via the macOS System Service (`⌘⇧;`).",
+  "html_url": "https://github.com/pschaus/plume/releases/tag/v1.2.0",
   "assets": {
-    "macos": "https://github.com/pschaus/plume/releases/latest/download/Plume_1.1.2_universal.dmg"
+    "macos": "https://github.com/pschaus/plume/releases/latest/download/Plume_1.2.0_universal.dmg"
   }
 }
